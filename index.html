@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sport & Activity Planner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            height: 100vh;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background-color: #c0c0c0;
+            border-right: 2px solid #dfdfdf;
+            padding: 10px;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+        
+        .menu-header {
+            background-color: #000080;
+            color: white;
+            padding: 8px;
+            margin-bottom: 10px;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .menu-button {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            background-color: #c0c0c0;
+            border: 2px outset #dfdfdf;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .menu-button:active {
+            border-style: inset;
+        }
+        
+        .menu-button:hover {
+            background-color: #dfdfdf;
+        }
+        
+        .main-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .title-bar {
+            background: linear-gradient(to right, #000080, #1084d7);
+            color: white;
+            padding: 5px 10px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #c0c0c0;
+        }
+        
+        .section {
+            display: none;
+            background-color: #dfdfdf;
+            padding: 15px;
+            border: 2px solid #999;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #000;
+        }
+        
+        input[type="text"],
+        input[type="date"],
+        input[type="time"],
+        input[type="datetime-local"],
+        textarea,
+        select {
+            padding: 8px;
+            border: 2px inset #dfdfdf;
+            background-color: white;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 13px;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        button {
+            padding: 8px 20px;
+            background-color: #c0c0c0;
+            border: 2px outset #dfdfdf;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+            min-width: 80px;
+        }
+        
+        button:active {
+            border-style: inset;
+        }
+        
+        button:hover {
+            background-color: #dfdfdf;
+        }
+        
+        .button-danger {
+            background-color: #ff6b6b;
+            color: white;
+        }
+        
+        .button-success {
+            background-color: #4caf50;
+            color: white;
+        }
+        
+        .item-list {
+            margin-top: 20px;
+            background-color: white;
+            border: 2px inset #dfdfdf;
+            padding: 10px;
+        }
+        
+        .item {
+            background-color: #e0e0e0;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #999;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .item-content {
+            flex: 1;
+        }
+        
+        .item-title {
+            font-weight: bold;
+            color: #000080;
+        }
+        
+        .item-desc {
+            font-size: 12px;
+            color: #333;
+            margin-top: 5px;
+        }
+        
+        .delete-btn {
+            background-color: #c0c0c0;
+            border: 2px outset #dfdfdf;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .delete-btn:active {
+            border-style: inset;
+        }
+        
+        .program-type {
+            display: flex;
+            gap: 15px;
+            margin: 15px 0;
+        }
+        
+        .radio-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .program-fields {
+            background-color: white;
+            padding: 10px;
+            border: 1px inset #dfdfdf;
+            margin-top: 10px;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .reminder {
+            background-color: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="menu-header">MENU</div>
+        <button class="menu-button" onclick="showSection('vacation')">🏖️ Dovolenka</button>
+        <button class="menu-button" onclick="showSection('match')">⚽ Zápas</button>
+        <button class="menu-button" onclick="showSection('activity')">🎯 Aktivita</button>
+        <hr style="margin: 15px 0;">
+        <button class="menu-button" onclick="showSection('schedule')">📅 Prehľad</button>
+    </div>
+    
+    <div class="main-container">
+        <div class="title-bar">
+            <span>Sport & Activity Planner</span>
+            <span id="currentDate"></span>
+        </div>
+        
+        <div class="content">
+            <!-- DOVOLENKA SECTION -->
+            <div id="vacation" class="section active">
+                <h2>Dovolenka / Výlet</h2>
+                <div class="form-group">
+                    <label>Názov dovolenky:</label>
+                    <input type="text" id="vacationName" placeholder="napr. Dovolenka v Španielsku">
+                </div>
+                
+                <div class="form-group">
+                    <label>Popis:</label>
+                    <textarea id="vacationDesc" placeholder="Napiš čo chceš robiť..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Dátum začiatku:</label>
+                    <input type="date" id="vacationStart">
+                </div>
+                
+                <div class="form-group">
+                    <label>Dátum konca:</label>
+                    <input type="date" id="vacationEnd">
+                </div>
+                
+                <div class="form-group">
+                    <label>Aktivity podľa dňa:</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="date" id="vacationActivityDate" style="flex: 1;">
+                        <input type="text" id="vacationActivityText" placeholder="napr. Ráno: Prechádzka, Obed: Pláž" style="flex: 2;">
+                        <button onclick="addVacationActivity()" style="min-width: 60px;">Pridaj</button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Aktivity:</label>
+                    <div id="vacationActivities" style="background-color: white; padding: 10px; border: 1px inset #dfdfdf; max-height: 200px; overflow-y: auto;"></div>
+                </div>
+                
+                <div class="button-group">
+                    <button class="button-success" onclick="saveVacation()">Uložiť dovolenku</button>
+                    <button onclick="clearVacationForm()">Vyčistiť</button>
+                </div>
+                
+                <div class="item-list" id="vacationList"></div>
+            </div>
+            
+            <!-- ZÁPAS SECTION -->
+            <div id="match" class="section">
+                <h2>Zápas</h2>
+                <div class="form-group">
+                    <label>Názov zápasu:</label>
+                    <input type="text" id="matchName" placeholder="napr. Futbal - Tím A vs Tím B">
+                </div>
+                
+                <div class="form-group">
+                    <label>Typ programu:</label>
+                    <div class="program-type">
+                        <div class="radio-group">
+                            <input type="radio" id="programLong" name="programType" value="long" onchange="updateProgramFields()">
+                            <label for="programLong">Dlhý program (2+ dni)</label>
+                        </div>
+                        <div class="radio-group">
+                            <input type="radio" id="programShort" name="programType" value="short" onchange="updateProgramFields()">
+                            <label for="programShort">Krátky program (1 deň)</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="program-fields" id="programFields">
+                    <div class="form-group hidden" id="longProgramFields">
+                        <label>Termín začiatku:</label>
+                        <input type="datetime-local" id="matchStartLong">
+                        <label style="margin-top: 10px;">Termín konca:</label>
+                        <input type="datetime-local" id="matchEndLong">
+                    </div>
+                    
+                    <div class="form-group hidden" id="shortProgramFields">
+                        <label>Deň a čas začiatku:</label>
+                        <input type="datetime-local" id="matchStartShort">
+                        <label style="margin-top: 10px;">Čas konca:</label>
+                        <input type="time" id="matchEndShort">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Popis / Poznámky:</label>
+                    <textarea id="matchDesc" placeholder="Poznámky k zápasu..."></textarea>
+                </div>
+                
+                <div class="button-group">
+                    <button class="button-success" onclick="saveMatch()">Uložiť zápas</button>
+                    <button onclick="clearMatchForm()">Vyčistiť</button>
+                </div>
+                
+                <div class="item-list" id="matchList"></div>
+            </div>
+            
+            <!-- AKTIVITA SECTION -->
+            <div id="activity" class="section">
+                <h2>Aktivita</h2>
+                <div class="form-group">
+                    <label>Názov aktivity:</label>
+                    <input type="text" id="activityName" placeholder="napr. Tréning, Cvičenie">
+                </div>
+                
+                <div class="form-group">
+                    <label>Dátum a čas:</label>
+                    <input type="datetime-local" id="activityDateTime">
+                </div>
+                
+                <div class="form-group">
+                    <label>Popis:</label>
+                    <textarea id="activityDesc" placeholder="Čo chceš robiť..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Trvanie (v minútach):</label>
+                    <input type="number" id="activityDuration" placeholder="napr. 60" min="0">
+                </div>
+                
+                <div class="button-group">
+                    <button class="button-success" onclick="saveActivity()">Uložiť aktivitu</button>
+                    <button onclick="clearActivityForm()">Vyčistiť</button>
+                </div>
+                
+                <div class="item-list" id="activityList"></div>
+            </div>
+            
+            <!-- PREHĽAD SECTION -->
+            <div id="schedule" class="section">
+                <h2>Denný prehľad</h2>
+                <div class="form-group">
+                    <label>Vyber si deň:</label>
+                    <input type="date" id="scheduleDate" onchange="loadSchedule()">
+                </div>
+                <div class="reminder" id="scheduleReminder" style="display: none;"></div>
+                <div class="item-list" id="schedulelist"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Data storage
+        let vacations = JSON.parse(localStorage.getItem('vacations')) || [];
+        let matches = JSON.parse(localStorage.getItem('matches')) || [];
+        let activities = JSON.parse(localStorage.getItem('activities')) || [];
+        
+        // Initialize
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('sk-SK');
+        document.getElementById('scheduleDate').valueAsDate = new Date();
+        
+        // Show section
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            if (sectionId === 'schedule') loadSchedule();
+        }
+        
+        // DOVOLENKA Functions
+        function addVacationActivity() {
+            const date = document.getElementById('vacationActivityDate').value;
+            const text = document.getElementById('vacationActivityText').value;
+            if (!date || !text) return alert('Vyplň dátum a aktivitu!');
+            
+            const activitiesDiv = document.getElementById('vacationActivities');
+            const item = document.createElement('div');
+            item.className = 'item';
+            item.innerHTML = `
+                <div class="item-content">
+                    <div class="item-title">${date}</div>
+                    <div class="item-desc">${text}</div>
+                </div>
+                <button class="delete-btn" onclick="this.parentElement.remove()">Zmazať</button>
+            `;
+            activitiesDiv.appendChild(item);
+            document.getElementById('vacationActivityText').value = '';
+            document.getElementById('vacationActivityDate').value = '';
+        }
+        
+        function saveVacation() {
+            const name = document.getElementById('vacationName').value;
+            const start = document.getElementById('vacationStart').value;
+            const end = document.getElementById('vacationEnd').value;
+            if (!name || !start || !end) return alert('Vyplň povinné polia!');
+            
+            const activities = [];
+            document.querySelectorAll('#vacationActivities .item').forEach(item => {
+                const title = item.querySelector('.item-title').textContent;
+                const desc = item.querySelector('.item-desc').textContent;
+                activities.push({date: title, activity: desc});
+            });
+            
+            const vacation = {
+                id: Date.now(),
+                name, start, end, activities,
+                created: new Date().toLocaleDateString()
+            };
+            
+            vacations.push(vacation);
+            localStorage.setItem('vacations', JSON.stringify(vacations));
+            clearVacationForm();
+            loadVacations();
+            alert('Dovolenka uložená!');
+        }
+        
+        function clearVacationForm() {
+            document.getElementById('vacationName').value = '';
+            document.getElementById('vacationDesc').value = '';
+            document.getElementById('vacationStart').value = '';
+            document.getElementById('vacationEnd').value = '';
+            document.getElementById('vacationActivities').innerHTML = '';
+        }
+        
+        function loadVacations() {
+            const list = document.getElementById('vacationList');
+            list.innerHTML = '';
+            vacations.forEach(v => {
+                const item = document.createElement('div');
+                item.className = 'item';
+                item.innerHTML = `
+                    <div class="item-content">
+                        <div class="item-title">${v.name}</div>
+                        <div class="item-desc">${v.start} → ${v.end}</div>
+                        <div class="item-desc" style="font-size: 11px; margin-top: 5px;">${v.activities.length} aktivít</div>
+                    </div>
+                    <button class="delete-btn" onclick="deleteVacation(${v.id})">Zmazať</button>
+                `;
+                list.appendChild(item);
+            });
+        }
+        
+        function deleteVacation(id) {
+            vacations = vacations.filter(v => v.id !== id);
+            localStorage.setItem('vacations', JSON.stringify(vacations));
+            loadVacations();
+        }
+        
+        // ZÁPAS Functions
+        function updateProgramFields() {
+            const type = document.querySelector('input[name="programType"]:checked').value;
+            document.getElementById('longProgramFields').classList.toggle('hidden', type !== 'long');
+            document.getElementById('shortProgramFields').classList.toggle('hidden', type !== 'short');
+        }
+        
+        function saveMatch() {
+            const name = document.getElementById('matchName').value;
+            const type = document.querySelector('input[name="programType"]:checked');
+            if (!name || !type) return alert('Vyplň povinné polia!');
+            
+            let startTime, endTime;
+            if (type.value === 'long') {
+                startTime = document.getElementById('matchStartLong').value;
+                endTime = document.getElementById('matchEndLong').value;
+            } else {
+                startTime = document.getElementById('matchStartShort').value;
+                endTime = document.getElementById('matchEndShort').value;
+            }
+            
+            if (!startTime || !endTime) return alert('Vyplň časy!');
+            
+            const match = {
+                id: Date.now(),
+                name,
+                type: type.value,
+                startTime,
+                endTime,
+                desc: document.getElementById('matchDesc').value,
+                created: new Date().toLocaleDateString()
+            };
+            
+            matches.push(match);
+            localStorage.setItem('matches', JSON.stringify(matches));
+            clearMatchForm();
+            loadMatches();
+            alert('Zápas uložený!');
+        }
+        
+        function clearMatchForm() {
+            document.getElementById('matchName').value = '';
+            document.getElementById('matchDesc').value = '';
+            document.getElementById('matchStartLong').value = '';
+            document.getElementById('matchEndLong').value = '';
+            document.getElementById('matchStartShort').value = '';
+            document.getElementById('matchEndShort').value = '';
+            document.getElementById('programLong').checked = false;
+            document.getElementById('programShort').checked = false;
+        }
+        
+        function loadMatches() {
+            const list = document.getElementById('matchList');
+            list.innerHTML = '';
+            matches.forEach(m => {
+                const item = document.createElement('div');
+                item.className = 'item';
+                item.innerHTML = `
+                    <div class="item-content">
+                        <div class="item-title">${m.name}</div>
+                        <div class="item-desc">${m.startTime} → ${m.endTime}</div>
+                        <div class="item-desc" style="font-size: 11px;">${m.type === 'long' ? 'Dlhý program' : 'Krátky program'}</div>
+                    </div>
+                    <button class="delete-btn" onclick="deleteMatch(${m.id})">Zmazať</button>
+                `;
+                list.appendChild(item);
+            });
+        }
+        
+        function deleteMatch(id) {
+            matches = matches.filter(m => m.id !== id);
+            localStorage.setItem('matches', JSON.stringify(matches));
+            loadMatches();
+        }
+        
+        // AKTIVITA Functions
+        function saveActivity() {
+            const name = document.getElementById('activityName').value;
+            const dateTime = document.getElementById('activityDateTime').value;
+            if (!name || !dateTime) return alert('Vyplň povinné polia!');
+            
+            const activity = {
+                id: Date.now(),
+                name,
+                dateTime,
+                desc: document.getElementById('activityDesc').value,
+                duration: document.getElementById('activityDuration').value || 0,
+                created: new Date().toLocaleDateString()
+            };
+            
+            activities.push(activity);
+            localStorage.setItem('activities', JSON.stringify(activities));
+            clearActivityForm();
+            loadActivities();
+            alert('Aktivita uložená!');
+        }
+        
+        function clearActivityForm() {
+            document.getElementById('activityName').value = '';
+            document.getElementById('activityDateTime').value = '';
+            document.getElementById('activityDesc').value = '';
+            document.getElementById('activityDuration').value = '';
+        }
+        
+        function loadActivities() {
+            const list = document.getElementById('activityList');
+            list.innerHTML = '';
+            activities.forEach(a => {
+                const item = document.createElement('div');
+                item.className = 'item';
+                item.innerHTML = `
+                    <div class="item-content">
+                        <div class="item-title">${a.name}</div>
+                        <div class="item-desc">${a.dateTime} ${a.duration ? '(' + a.duration + ' min)' : ''}</div>
+                    </div>
+                    <button class="delete-btn" onclick="deleteActivity(${a.id})">Zmazať</button>
+                `;
+                list.appendChild(item);
+            });
+        }
+        
+        function deleteActivity(id) {
+            activities = activities.filter(a => a.id !== id);
+            localStorage.setItem('activities', JSON.stringify(activities));
+            loadActivities();
+        }
+        
+        // SCHEDULE Functions
+        function loadSchedule() {
+            const date = document.getElementById('scheduleDate').value;
+            const list = document.getElementById('schedulelist');
+            const reminder = document.getElementById('scheduleReminder');
+            list.innerHTML = '';
+            reminder.style.display = 'none';
+            
+            const dayActivities = [];
+            
+            // Check vacations
+            vacations.forEach(v => {
+                if (date >= v.start && date <= v.end) {
+                    v.activities.forEach(a => {
+                        if (a.date === date) {
+                            dayActivities.push({type: 'vacation', ...a});
+                        }
+                    });
+                }
+            });
+            
+            // Check matches
+            matches.forEach(m => {
+                const matchDate = m.startTime.split('T')[0];
+                if (matchDate === date) {
+                    dayActivities.push({type: 'match', ...m});
+                }
+            });
+            
+            // Check activities
+            activities.forEach(a => {
+                const actDate = a.dateTime.split('T')[0];
+                if (actDate === date) {
+                    dayActivities.push({type: 'activity', ...a});
+                }
+            });
+            
+            if (dayActivities.length === 0) {
+                reminder.style.display = 'block';
+                reminder.textContent = '✓ Žiadne aktivity na tento deň!';
+            } else {
+                dayActivities.sort((a, b) => {
+                    const timeA = a.startTime || a.dateTime || '';
+                    const timeB = b.startTime || b.dateTime || '';
+                    return timeA.localeCompare(timeB);
+                });
+                
+                dayActivities.forEach(a => {
+                    const item = document.createElement('div');
+                    item.className = 'item';
+                    let content = '';
+                    if (a.type === 'vacation') {
+                        content = `<div class="item-content"><div class="item-title">🏖️ ${a.activity}</div></div>`;
+                    } else if (a.type === 'match') {
+                        content = `<div class="item-content"><div class="item-title">⚽ ${a.name}</div><div class="item-desc">${a.startTime} - ${a.endTime}</div></div>`;
+                    } else {
+                        content = `<div class="item-content"><div class="item-title">🎯 ${a.name}</div><div class="item-desc">${a.dateTime}</div></div>`;
+                    }
+                    item.innerHTML = content;
+                    list.appendChild(item);
+                });
+            }
+        }
+        
+        // Load data on startup
+        loadVacations();
+        loadMatches();
+        loadActivities();
+    </script>
+</body>
+</html>
